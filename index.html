@@ -668,6 +668,11 @@ function finishRecording() {
     (blob.size / 1024 / 1024).toFixed(2) + " MB";
 
   message("Recording complete. Download your video.");
+    if (recordingWindow && !recordingWindow.closed) {
+    recordingWindow.close();
+  }
+
+  recordingWindow = null;
 }
 
 $("enable").onclick = enablePreview;
