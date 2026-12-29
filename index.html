@@ -419,10 +419,6 @@ function openRecordingWindow() {
 
 function updateTimer() {
   let ms = elapsed;
-if (recordingWindow && !recordingWindow.closed) {
-  recordingWindow.document.getElementById("pause").textContent =
-    recorder.state === "paused" ? "Resume" : "Pause";
-}
   if (recorder && recorder.state === "recording") {
     ms += Date.now() - startedAt;
   }
