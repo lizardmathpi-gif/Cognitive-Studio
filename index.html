@@ -571,17 +571,34 @@ async function enablePreview() {
       });
 
     } else {
-      stream = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
-        audio: audio
-      });
+  // Capture the screen and request system/tab audio
+  const displayStream = await navigator.mediaDevices.getDisplayMedia({
+    video: true,
+    audio: true
+  });
 
-      stream.getVideoTracks()[0].addEventListener("ended", () => {
-        if (recorder && recorder.state !== "inactive") {
-          stopRecording();
-        }
-      });
+  const tracks = [...displayStream.getTracks()];
+
+  // Separately capture the microphone
+  if (audio) {
+    const micStream = await navigator.mediaDevices.getUserMedia({
+      audio: $("microphone").value
+        ? { deviceId: { exact: $("microphone").value } }
+        : true
+    });
+
+    tracks.push(...micStream.getAudioTracks());
+  }
+
+  // Combine screen video, system audio, and microphone audio
+  stream = new MediaStream(tracks);
+
+  displayStream.getVideoTracks()[0].addEventListener("ended", () => {
+    if (recorder && recorder.state !== "inactive") {
+      stopRecording();
     }
+  });
+}
 
     preview.srcObject = stream;
     preview.style.display = "block";
