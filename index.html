@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Studio</title>
+
+<style>
+:root {
+  --bg: #111216;
+  --panel: #1D1E24;
+  --surface: #262830;
+  --border: #343640;
+  --text: #F0F2F6;
+  --muted: #9299A7;
+  --accent: #60A5FA;
+  --red: #D94D59;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+}
+
+header {
+  height: 65px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #15161B;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.logo span { color: var(--accent); }
+
+.status {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+main {
+  max-width: 1450px;
+  margin: auto;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 24px;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 5px 0 20px;
+}
+
+h2 {
+  font-size: 13px;
+  margin: 0 0 18px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #08090C;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.controls {
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+button:hover:not(:disabled) {
+  background: #343741;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.record {
+  background: var(--red);
+  border-color: var(--red);
+  font-weight: bold;
+}
+
+.record:hover:not(:disabled) {
+  background: #B83E49;
+}
+
+.timer {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 70px;
+}
+
+.panel {
+  padding: 17px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 13px 0 7px;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-top: 16px;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+.message {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+#download {
+  display: none;
+  margin-top: 12px;
+  color: var(--accent);
+}
+
+.library {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 15px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+@media(max-width: 850px) {
+  main { grid-template-columns: 1fr; padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NOVA <span>STUDIO</span></div>
+  <div class="status">RECORDING WORKSPACE</div>
+</header>
+
+<main>
+
+<section>
+  <div class="eyebrow">Workspace / Capture</div>
+  <h1>Recording Studio</h1>
+
+  <div class="stage">
+    <video id="preview" autoplay muted playsinline></video>
+    <div class="empty" id="empty">
+      <strong>Your preview will appear here</strong>
+      Enable your camera or screen to begin.
+    </div>
+  </div>
+
+  <div class="controls">
+    <div>
+      <button class="record" id="start">● Start recording</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+
+    <div>
+      <span class="timer" id="timer">00:00:00</span>
+      <button id="enable">Enable preview</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+  <a id="download" download="nova-recording.webm">
+    Download recording
+  </a>
+</section>
+
+<aside>
+  <div class="panel">
+    <h2>Capture source</h2>
+    <button id="cameraMode">Camera</button>
+    <button id="screenMode">Screen</button>
+  </div>
+
+  <div class="panel">
+    <h2>Input settings</h2>
+
+    <label for="camera">Camera</label>
+    <select id="camera">
+      <option value="">Default camera</option>
+    </select>
+
+    <label for="microphone">Microphone</label>
+    <select id="microphone">
+      <option value="">Default microphone</option>
+    </select>
+
+    <div class="check">
+      Include microphone
+      <input type="checkbox" id="includeMic" checked>
+    </div>
+
+    <div class="check">
+      Mirror camera
+      <input type="checkbox" id="mirror" checked>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent recording</h2>
+    <div class="library" id="library">
+      No recordings yet.
+    </div>
+  </div>
+</aside>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let stream = null;
+let recorder = null;
+let chunks = [];
+let source = "camera";
+let elapsed = 0;
+let startedAt = 0;
+let interval = null;
+let recordingURL = null;
+
+const preview = $("preview");
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+function updateTimer() {
+  let ms = elapsed;
+
+  if (recorder && recorder.state === "recording") {
+    ms += Date.now() - startedAt;
+  }
+
+  const seconds = Math.floor(ms / 1000);
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+
+  $("timer").textContent =
+    [hours, minutes, secs]
+      .map(n => String(n).padStart(2, "0"))
+      .join(":");
+}
+
+async function refreshDevices() {
+  const devices = await navigator.mediaDevices.enumerateDevices();
+
+  for (const [kind, id] of [
+    ["videoinput", "camera"],
+    ["audioinput", "microphone"]
+  ]) {
+    const select = $(id);
+    const previous = select.value;
+
+    select.innerHTML = "";
+
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = kind === "videoinput"
+      ? "Default camera"
+      : "Default microphone";
+
+    select.appendChild(option);
+
+    devices.filter(d => d.kind === kind).forEach((device, i) => {
+      const item = document.createElement("option");
+      item.value = device.deviceId;
+      item.textContent = device.label ||
+        (kind === "videoinput" ? "Camera " : "Microphone ") + (i + 1);
+
+      select.appendChild(item);
+    });
+
+    if ([...select.options].some(o => o.value === previous)) {
+      select.value = previous;
+    }
+  }
+}
+
+async function enablePreview() {
+  try {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    const audio = $("includeMic").checked;
+
+    if (source === "camera") {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: $("camera").value
+          ? { deviceId: { exact: $("camera").value } }
+          : true,
+
+        audio: audio
+          ? ($("microphone").value
+              ? { deviceId: { exact: $("microphone").value } }
+              : true)
+          : false
+      });
+
+    } else {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: audio
+      });
+
+      stream.getVideoTracks()[0].addEventListener("ended", () => {
+        if (recorder && recorder.state !== "inactive") {
+          stopRecording();
+        }
+      });
+    }
+
+    preview.srcObject = stream;
+    preview.style.display = "block";
+    preview.style.transform =
+      source === "camera" && $("mirror").checked
+        ? "scaleX(-1)"
+        : "none";
+
+    $("empty").style.display = "none";
+    $("enable").textContent = "Refresh preview";
+
+    await refreshDevices();
+
+    message("Preview ready.");
+
+  } catch (error) {
+    message("Could not enable preview: " + error.message);
+  }
+}
+
+function changeSource(next) {
+  if (recorder && recorder.state !== "inactive") return;
+
+  source = next;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  stream = null;
+  preview.srcObject = null;
+  preview.style.display = "none";
+
+  $("empty").style.display = "block";
+  $("enable").textContent = "Enable preview";
+}
+
+function startRecording() {
+  if (!stream) {
+    message("Enable your camera or screen first.");
+    return;
+  }
+
+  chunks = [];
+
+  const mime = [
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ].find(type => MediaRecorder.isTypeSupported(type));
+
+  recorder = new MediaRecorder(
+    stream,
+    mime ? { mimeType: mime } : undefined
+  );
+
+  recorder.ondataavailable = event => {
+    if (event.data.size > 0) chunks.push(event.data);
+  };
+
+  recorder.onstop = finishRecording;
+
+  recorder.start(1000);
+
+  elapsed = 0;
+  startedAt = Date.now();
+
+  interval = setInterval(updateTimer, 250);
+
+  $("start").disabled = true;
+  $("pause").disabled = false;
+  $("stop").disabled = false;
+  $("enable").disabled = true;
+  $("cameraMode").disabled = true;
+  $("screenMode").disabled = true;
+
+  message("Recording...");
+}
+
+function pauseRecording() {
+  if (recorder.state === "recording") {
+    recorder.pause();
+
+    elapsed += Date.now() - startedAt;
+    clearInterval(interval);
+
+    $("pause").textContent = "Resume";
+
+  } else if (recorder.state === "paused") {
+    recorder.resume();
+
+    startedAt = Date.now();
+    interval = setInterval(updateTimer, 250);
+
+    $("pause").textContent = "Pause";
+  }
+
+  updateTimer();
+}
+
+function stopRecording() {
+  if (!recorder || recorder.state === "inactive") return;
+
+  if (recorder.state === "recording") {
+    elapsed += Date.now() - startedAt;
+  }
+
+  clearInterval(interval);
+  recorder.stop();
+
+  $("start").disabled = false;
+  $("pause").disabled = true;
+  $("stop").disabled = true;
+  $("enable").disabled = false;
+  $("cameraMode").disabled = false;
+  $("screenMode").disabled = false;
+
+  $("pause").textContent = "Pause";
+
+  updateTimer();
+}
+
+function finishRecording() {
+  const blob = new Blob(chunks, {
+    type: recorder.mimeType || "video/webm"
+  });
+
+  if (recordingURL) URL.revokeObjectURL(recordingURL);
+
+  recordingURL = URL.createObjectURL(blob);
+
+  const link = $("download");
+
+  link.href = recordingURL;
+  link.download = "nova-recording.webm";
+  link.style.display = "block";
+
+  $("library").textContent =
+    "Recording ready · " +
+    (blob.size / 1024 / 1024).toFixed(2) + " MB";
+
+  message("Recording complete. Download your video.");
+}
+
+$("enable").onclick = enablePreview;
+$("start").onclick = startRecording;
+$("pause").onclick = pauseRecording;
+$("stop").onclick = stopRecording;
+
+$("cameraMode").onclick = () => changeSource("camera");
+$("screenMode").onclick = () => changeSource("screen");
+
+$("mirror").onchange = () => {
+  preview.style.transform =
+    source === "camera" && $("mirror").checked
+      ? "scaleX(-1)"
+      : "none";
+};
+
+$("camera").onchange = () => {
+  if (stream && source === "camera") enablePreview();
+};
+
+$("microphone").onchange = () => {
+  if (stream) enablePreview();
+};
+
+$("includeMic").onchange = () => {
+  if (stream) enablePreview();
+};
+
+if (navigator.mediaDevices) {
+  refreshDevices();
+  navigator.mediaDevices.addEventListener(
+    "devicechange",
+    refreshDevices
+  );
+}
+
+updateTimer();
+</script>
+
+</body>
+</html>
