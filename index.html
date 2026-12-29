@@ -309,6 +309,7 @@ let elapsed = 0;
 let startedAt = 0;
 let interval = null;
 let recordingURL = null;
+let recordingWindow = null;
 
 const preview = $("preview");
 
@@ -316,9 +317,112 @@ function message(text) {
   $("message").textContent = text;
 }
 
+function openRecordingWindow() {
+  recordingWindow = window.open(
+    "",
+    "NovaStudioRecorder",
+    "width=440,height=390,resizable=yes"
+  );
+
+  if (!recordingWindow) {
+    message("Popup blocked. Allow popups for Nova Studio.");
+    return;
+  }
+
+  recordingWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Nova Studio Recording</title>
+      <style>
+        * { box-sizing: border-box; }
+
+        body {
+          margin: 0;
+          padding: 14px;
+          background: #111216;
+          color: #F0F2F6;
+          font-family: Arial, sans-serif;
+        }
+
+        video {
+          width: 100%;
+          height: 235px;
+          object-fit: contain;
+          background: #08090C;
+          border-radius: 9px;
+        }
+
+        .bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 12px;
+          gap: 8px;
+        }
+
+        button {
+          padding: 9px 13px;
+          border: 1px solid #343640;
+          border-radius: 7px;
+          background: #262830;
+          color: white;
+          cursor: pointer;
+        }
+
+        #stop {
+          background: #D94D59;
+          border-color: #D94D59;
+        }
+
+        #timer {
+          font-size: 15px;
+          font-weight: bold;
+          font-variant-numeric: tabular-nums;
+        }
+      </style>
+    </head>
+
+    <body>
+      <video id="popupPreview" autoplay muted playsinline></video>
+
+      <div class="bar">
+        <span id="timer">00:00:00</span>
+
+        <div>
+          <button id="pause">Pause</button>
+          <button id="stop">Stop</button>
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+
+  recordingWindow.document.close();
+
+  const popup = recordingWindow;
+
+  popup.document.getElementById("popupPreview").srcObject = stream;
+
+  popup.document.getElementById("pause").onclick = () => {
+    if (popup.opener && !popup.opener.closed) {
+      popup.opener.pauseRecording();
+    }
+  };
+
+  popup.document.getElementById("stop").onclick = () => {
+    if (popup.opener && !popup.opener.closed) {
+      popup.opener.stopRecording();
+    }
+  };
+}
+
 function updateTimer() {
   let ms = elapsed;
-
+if (recordingWindow && !recordingWindow.closed) {
+  recordingWindow.document.getElementById("pause").textContent =
+    recorder.state === "paused" ? "Resume" : "Pause";
+}
   if (recorder && recorder.state === "recording") {
     ms += Date.now() - startedAt;
   }
@@ -359,7 +463,9 @@ async function refreshDevices() {
       const item = document.createElement("option");
       item.value = device.deviceId;
       item.textContent = device.label ||
-        (kind === "videoinput" ? "Camera " : "Microphone ") + (i + 1);
+  (kind === "videoinput"
+    ? "Camera name unavailable"
+    : "Microphone name unavailable — enable preview");
 
       select.appendChild(item);
     });
@@ -464,7 +570,7 @@ function startRecording() {
   };
 
   recorder.onstop = finishRecording;
-
+openRecordingWindow();
   recorder.start(1000);
 
   elapsed = 0;
@@ -523,6 +629,13 @@ function stopRecording() {
   $("pause").textContent = "Pause";
 
   updateTimer();
+  if (recordingWindow && !recordingWindow.closed) {
+  const popupTimer = recordingWindow.document.getElementById("timer");
+
+  if (popupTimer) {
+    popupTimer.textContent = $("timer").textContent;
+  }
+}
 }
 
 function finishRecording() {
