@@ -719,7 +719,15 @@ function finishRecording() {
   if (recordingURL) URL.revokeObjectURL(recordingURL);
 
   recordingURL = URL.createObjectURL(blob);
+  // Load recording into the editor
+  $("editorPreview").src = recordingURL;
+  $("editorPreview").load();
 
+  // Switch workspaces
+  document.querySelector("main > section").style.display = "none";
+  document.querySelector("main > aside").style.display = "none";
+
+  $("editorWorkspace").style.display = "block";
   const link = $("download");
 
   link.href = recordingURL;
@@ -772,7 +780,12 @@ if (navigator.mediaDevices) {
     refreshDevices
   );
 }
+$("backToRecording").onclick = () => {
+  $("editorWorkspace").style.display = "none";
 
+  document.querySelector("main > section").style.display = "block";
+  document.querySelector("main > aside").style.display = "block";
+};
 updateTimer();
 </script>
 
