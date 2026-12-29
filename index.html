@@ -437,6 +437,20 @@ if (recordingWindow && !recordingWindow.closed) {
     [hours, minutes, secs]
       .map(n => String(n).padStart(2, "0"))
       .join(":");
+  if (recordingWindow && !recordingWindow.closed) {
+  const popupTimer = recordingWindow.document.getElementById("timer");
+
+  if (popupTimer) {
+    popupTimer.textContent = $("timer").textContent;
+  }
+
+  const popupPause = recordingWindow.document.getElementById("pause");
+
+  if (popupPause && recorder) {
+    popupPause.textContent =
+      recorder.state === "paused" ? "Resume" : "Pause";
+  }
+}
 }
 
 async function refreshDevices() {
